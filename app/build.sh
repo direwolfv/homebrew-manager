@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 APP="Homebrew Manager.app"
-VERSION=1.0.0
+VERSION=1.1.0
 
 # Command Line Tools can ship an SDK newer than the running macOS (MacOSX.sdk -> 27 on macOS 26).
 # Its SwiftUI @State is a macro whose plugin CLT lacks, so build against the SDK matching this
@@ -14,8 +14,13 @@ SDK="$(xcode-select -p)/SDKs/MacOSX$(sw_vers -productVersion | cut -d. -f1).sdk"
 
 swift build -c release "$@"   # the Homebrew formula passes --disable-sandbox
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/HomebrewManager "$APP/Contents/MacOS/"
+# App icon. Regenerate with:  swiftc -O -o /tmp/mkicon app/mkicon.swift \
+#   && /tmp/mkicon /tmp/AppIcon.iconset && iconutil -c icns /tmp/AppIcon.iconset -o app/AppIcon.icns
+cp app/AppIcon.icns "$APP/Contents/Resources/"
+# sudo password prompt for casks that need root (see askpass.sh).
+install -m 755 app/askpass.sh "$APP/Contents/Resources/askpass"
 
 cat > "$APP/Contents/Info.plist" <<PLIST_EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -25,6 +30,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST_EOF
   <key>CFBundleName</key><string>Homebrew Manager</string>
   <key>CFBundleDisplayName</key><string>Homebrew Manager</string>
   <key>CFBundleIdentifier</key><string>com.direwolfv.homebrew-manager</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleExecutable</key><string>HomebrewManager</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>

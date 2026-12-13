@@ -25,6 +25,7 @@ struct HomebrewManagerApp: App {
 // instead of activating a windowless process.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationWillTerminate(_ notification: Notification) { removeAskpassSocket() }
 }
 
 // Standard panel: name, icon, version and copyright come from Info.plist (see build.sh).
